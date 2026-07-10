@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sysmon-parser"
+version = "0.1.0"
+description = "Parse Windows Sysmon events out of .evtx files into structured JSON/CSV"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "python-evtx>=0.8.0",
+    "click>=8.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+sysmon-parser = "sysmon_parser.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sysmon_parser"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
