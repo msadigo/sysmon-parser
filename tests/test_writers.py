@@ -1,6 +1,23 @@
 import io
+import json
 
-from sysmon_parser.writers import write_csv, write_jsonl
+from sysmon_parser.writers import write_csv, write_json, write_jsonl
+
+
+def test_write_json():
+    out = io.StringIO()
+    count = write_json([{"a": 1}, {"a": 2, "b": "x"}], out)
+
+    assert count == 2
+    assert json.loads(out.getvalue()) == [{"a": 1}, {"a": 2, "b": "x"}]
+
+
+def test_write_json_empty():
+    out = io.StringIO()
+    count = write_json([], out)
+
+    assert count == 0
+    assert json.loads(out.getvalue()) == []
 
 
 def test_write_jsonl():

@@ -1,4 +1,4 @@
-"""Write normalized event dicts out as JSON Lines or CSV."""
+"""Write normalized event dicts out as JSON, JSON Lines, or CSV."""
 
 from __future__ import annotations
 
@@ -6,6 +6,16 @@ import csv
 import json
 from collections.abc import Iterable
 from typing import TextIO
+
+
+def write_json(records: Iterable[dict], out: TextIO) -> int:
+    """Write records as a single JSON array. Buffers everything in memory first,
+    same tradeoff as write_csv, since a JSON array needs a closing bracket only
+    the last record can supply.
+    """
+    buffered = list(records)
+    json.dump(buffered, out, ensure_ascii=False, indent=2)
+    return len(buffered)
 
 
 def write_jsonl(records: Iterable[dict], out: TextIO) -> int:
