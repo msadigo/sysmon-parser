@@ -49,12 +49,24 @@ ruff check src tests                                          # lint
 
 ## What's left to do
 
-- **No real `.evtx` binary has been run through the tool.** Everything was verified
-  against hand-authored XML fixtures shaped like what `python-evtx` produces, plus
-  `sysmon-parser --help` / `parse --help`. The `reader.py` ↔ `python-evtx` integration
-  itself is unverified end-to-end — needs a real Sysmon `.evtx` export to confirm.
-  Once one is available, add it as a test fixture (kept out of git via `.gitignore`'s
-  `*.evtx` if it's large/sensitive, or committed if small and sanitized).
+- **`reader.py` ↔ `python-evtx` binary integration is now verified against a real
+  `.evtx` file**, but not a real *Sysmon* one — this machine has no Sysmon installed
+  (no `Microsoft-Windows-Sysmon%4Operational.evtx`, no Sysmon service). Verified
+  instead against a live copy of `Application.evtx`, exported via
+  `wevtutil epl Application <path>` (the live file in `winevt\Logs` is locked by the
+  Event Log service — direct `open()` gets `PermissionError`; `wevtutil epl` is the
+  standard way to get an offline-readable snapshot). Against ~5000 real records:
+  binary parsing, `normalize_event`, `write_jsonl`, and `write_csv` all ran with zero
+  errors, and the CLI's default `Microsoft-Windows-Sysmon` provider filter correctly
+  produced `wrote 0 records` (this log has no Sysmon-provider events) rather than
+  crashing. **Still open:** no genuine Sysmon-shaped event has been run through the
+  tool, so `EVENT_ID_NAMES` and the `<EventData>` field-merging are only confirmed
+  against hand-authored fixtures for the Sysmon case specifically. To close this gap,
+  either install Sysmon on a test machine and export
+  `Microsoft-Windows-Sysmon%4Operational.evtx`, or source a sample Sysmon `.evtx`
+  from elsewhere. Once available, worth generating a small sanitized fixture from it
+  (kept out of git via `.gitignore`'s `*.evtx` if large/sensitive, or committed if
+  small and sanitized).
 - **CSV output buffers the entire file in memory** to compute the column union before
   writing (see `writers.py` docstring). Fine for typical Sysmon logs; would need a
   two-pass or fixed-schema approach for very large files.
