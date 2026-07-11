@@ -58,6 +58,24 @@ def test_apply_filters_by_image_substring_case_insensitive():
     assert result[0]["Image"].endswith("evil.exe")
 
 
+def test_apply_filters_by_image_matches_source_and_target_image():
+    create_remote_thread = {
+        "event_id": 8,
+        "event_type": "CreateRemoteThread",
+        "computer": "HOST1",
+        "time_created": "2026-01-01T00:04:00Z",
+        "SourceImage": r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe",
+        "TargetImage": r"C:\Windows\System32\lsass.exe",
+    }
+    records = [*RECORDS, create_remote_thread]
+
+    result = list(_apply_filters(records, (), ("lsass",), (), ()))
+    assert result == [create_remote_thread]
+
+    result = list(_apply_filters(records, (), ("powershell",), (), ()))
+    assert result == [create_remote_thread]
+
+
 def test_apply_filters_by_user():
     result = list(_apply_filters(RECORDS, (), (), ("alice",), ()))
     assert len(result) == 1

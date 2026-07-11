@@ -25,7 +25,7 @@ Both `parse` and `stats` accept the same filters, repeatable and AND'd together:
 
 ```bash
 --event-id 1 --event-id 3          # only these Sysmon event IDs
---image cmd.exe                    # Image field contains this substring (case-insensitive)
+--image cmd.exe                    # Image/SourceImage/TargetImage field contains this substring (case-insensitive)
 --user alice                       # User field contains this substring (case-insensitive)
 --integrity-level medium           # IntegrityLevel field matches exactly (case-insensitive)
 ```

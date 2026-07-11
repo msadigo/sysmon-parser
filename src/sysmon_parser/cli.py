@@ -13,6 +13,9 @@ from sysmon_parser.reader import iter_record_xml
 from sysmon_parser.writers import write_csv, write_json, write_jsonl
 
 
+_IMAGE_FIELDS = ("Image", "SourceImage", "TargetImage")
+
+
 def _apply_filters(
     records: Iterable[dict],
     event_ids: tuple[int, ...],
@@ -24,14 +27,20 @@ def _apply_filters(
 
     Each filter is OR'd across its own repeated values, AND'd against the others.
     Image/User match as a case-insensitive substring; IntegrityLevel matches exactly
-    (case-insensitive). Records missing the relevant field never match.
+    (case-insensitive). Records missing the relevant field never match. --image checks
+    Image, SourceImage, and TargetImage, since event types like CreateRemoteThread and
+    ProcessAccess carry the executable path under Source/TargetImage instead of Image.
     """
     if event_ids:
         id_filter = set(event_ids)
         records = (r for r in records if r["event_id"] in id_filter)
     if images:
         needles = tuple(i.lower() for i in images)
-        records = (r for r in records if any(n in r.get("Image", "").lower() for n in needles))
+        records = (
+            r
+            for r in records
+            if any(n in r.get(field, "").lower() for field in _IMAGE_FIELDS for n in needles)
+        )
     if users:
         needles = tuple(u.lower() for u in users)
         records = (r for r in records if any(n in r.get("User", "").lower() for n in needles))
@@ -82,8 +91,8 @@ def _filter_options(fn):
         "--image",
         "images",
         multiple=True,
-        help="Only include events whose Image field contains this substring "
-        "(case-insensitive). Repeatable.",
+        help="Only include events whose Image, SourceImage, or TargetImage field "
+        "contains this substring (case-insensitive). Repeatable.",
     )(fn)
     fn = click.option(
         "--user",
